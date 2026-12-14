@@ -10,7 +10,6 @@ RUN apt-get update && apt-get install -y \
     chromium-driver \
     python3-gpiozero \
     i2c-tools \
-    python3-smbus \
     tzdata \
     && rm -rf /var/lib/apt/lists/*
 

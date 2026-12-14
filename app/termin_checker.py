@@ -20,7 +20,7 @@ load_dotenv()
 LCD_AVAILABLE = True
 if LCD_AVAILABLE:
     sys.path.append("/home/dani/freenove/Freenove_Kit/Code/Python_GPIOZero_Code/20.1.1_I2CLCD1602")
-    import smbus
+    import smbus2
     from LCD1602 import CharLCD1602
 
     lcd1602 = CharLCD1602()
