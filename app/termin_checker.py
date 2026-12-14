@@ -7,7 +7,7 @@ from typing import Any
 from email.mime.text import MIMEText
 from datetime import datetime
 from selenium import webdriver
-from selenium.webdriver.edge.options import Options as EdgeOptions
+from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
@@ -63,22 +63,18 @@ def send_email_notification(subject, body):
         print(f"Fehler beim E-Mail-Versand: {e}")
 
 def run_navigation_and_check():
-    edge_options = EdgeOptions()
-    edge_options.binary_location = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    options = Options()
+
     SHOW_BROWSER = False  # Auf False setzen, wenn der Browser unsichtbar laufen soll
 
     if not SHOW_BROWSER:
-        edge_options.add_argument("--headless")
+        options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
 
-    edge_options.add_argument("--no-sandbox")
-    edge_options.add_argument("--disable-gpu")
-    edge_options.add_argument("--disable-dev-shm-usage")
-    edge_options.add_argument("--window-size=1920,1080")
-    edge_options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-
-    driver = webdriver.Edge(options=edge_options)
+    driver = webdriver.Chrome(options=options)
     wait = WebDriverWait(driver, 15)
-
+    
     try:
         # === SCHRITT 1: STARTSEITE AUFRUFEN & DIENSTLEISTUNG WÄHLEN ===
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Lade Startseite und analysiere freie Zeitfenster")
