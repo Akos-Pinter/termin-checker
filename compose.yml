@@ -1,0 +1,5 @@
+services:
+  termin-checker:
+    build: .
+    container_name: termin-checker
+    restart: unless-stopped
