@@ -15,6 +15,35 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 load_dotenv()
 
+# LCD Display
+
+LCD_AVAILABLE = True
+if LCD_AVAILABLE:
+    sys.path.append("/home/dani/freenove/Freenove_Kit/Code/Python_GPIOZero_Code/20.1.1_I2CLCD1602")
+    import smbus
+    from LCD1602 import CharLCD1602
+
+    lcd1602 = CharLCD1602()
+    lcd1602.init_lcd()
+else:
+    class DummyLCD1602:
+        def init_lcd(self):
+            pass
+        def clear(self):
+            pass
+        def write(self, row, col, text):
+            pass
+
+    lcd1602 = DummyLCD1602()
+
+def lcd_display(line1,line2):
+    lcd1602.clear()
+    lcd1602.write(0, 0, line1)
+    lcd1602.write(0, 1, line2)
+
+def lcd_destroy():
+    lcd1602.clear()
+
 # Startseite des Buchungsportals
 START_URL = "https://termine.crossing.de/319833962/Appointment/Index/1"
 PREFERRED_LOCATION_ID = "997" # 997/320 Ludwigsburg/Besigheim
@@ -63,18 +92,17 @@ def send_email_notification(subject, body):
         print(f"Fehler beim E-Mail-Versand: {e}")
 
 def run_navigation_and_check():
-    options = Options()
+    chrome_options = Options()
 
-    SHOW_BROWSER = False  # Auf False setzen, wenn der Browser unsichtbar laufen soll
-
-    if not SHOW_BROWSER:
-        options.add_argument("--headless=new")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
-
-    driver = webdriver.Chrome(options=options)
-    wait = WebDriverWait(driver, 15)
+    chrome_options.add_argument("--headless=new")
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--window-size=1920,1080")
     
+    driver = webdriver.Chrome(options=chrome_options)
+    wait = WebDriverWait(driver, 15)
+
     try:
         # === SCHRITT 1: STARTSEITE AUFRUFEN & DIENSTLEISTUNG WÄHLEN ===
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Lade Startseite und analysiere freie Zeitfenster")
@@ -123,12 +151,14 @@ def run_navigation_and_check():
         
         if not available_slots:
             print(f"[{datetime.now().strftime('%H:%M:%S')}] Keine freien Termine (alle rot/deaktiviert).")
+            lcd_display(f"[{datetime.now().strftime('%H:%M:%S')}]", "Keine Termine")
             return False
 
         # === TERMINE GEFUNDEN! ===
         print(f"\n🎉 TREFFER: {len(available_slots)} freie(r) Termin(e) gefunden!")
         for slot in available_slots:
             print(f"   👉 {slot}")
+        lcd_display(f"[{datetime.now().strftime('%H:%M:%S')}]", "Termin gefunden!!!")
 
         # Finde den frühesten Termin heraus:
         # Datumsformat: "DD.MM.YYYY HH:MM:SS" (z.B. "18.12.2026 08:45:00")
@@ -226,3 +256,4 @@ if __name__ == "__main__":
                 time.sleep(CHECK_INTERVAL_SECONDS)
     except KeyboardInterrupt:
         print("\nÜberwachung durch Benutzer beendet.")
+        lcd_destroy()
