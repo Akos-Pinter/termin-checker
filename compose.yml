@@ -3,3 +3,6 @@ services:
     build: .
     container_name: termin-checker
     restart: unless-stopped
+    privileged: true
+    devices:
+      - "/dev/i2c-1:/dev/i2c-1"
